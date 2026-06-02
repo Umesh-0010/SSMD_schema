@@ -1,0 +1,309 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  
+}
+
+model Role {
+  id    Int    @id @default(autoincrement())
+  name  String
+
+  users User[]
+
+  @@map("roles")
+}
+
+model District {
+  id   Int    @id @default(autoincrement())
+  name String
+
+  users         User[]
+  staffContacts StaffContact[]
+  photoAlbums   PhotoAlbum[]
+  updates       Update[]
+  disasterLogs  DisasterHistory[]
+
+  @@map("districts")
+}
+
+model User {
+  id           Int      @id @default(autoincrement())
+  roleId       Int
+  districtId   Int
+  name         String
+  email        String   @unique
+  passwordHash String
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  role         Role            @relation(fields: [roleId], references: [id])
+  district     District        @relation(fields: [districtId], references: [id])
+
+  alerts       Alert[]
+  updates      Update[]
+  disasters    DisasterHistory[]
+
+  @@map("users")
+}
+
+model Alert {
+  id             Int       @id @default(autoincrement())
+  messageEn      String    @db.Text
+  messageHi      String    @db.Text
+  messageNe      String    @db.Text
+  severity       String
+  isActive       Boolean   @default(true)
+  startDatetime  DateTime
+  expiryDatetime DateTime
+  createdBy      Int
+
+  creator User @relation(fields: [createdBy], references: [id])
+
+  @@map("alerts")
+}
+
+model Update {
+  id         Int      @id @default(autoincrement())
+  districtId Int
+  createdBy  Int
+  title      String
+  body       String   @db.Text
+  type       String
+  date       DateTime @db.Date
+  coverImage String?
+  createdAt  DateTime @default(now())
+
+  district District @relation(fields: [districtId], references: [id])
+  creator  User     @relation(fields: [createdBy], references: [id])
+
+  media UpdateMedia[]
+
+  @@map("updates")
+}
+
+model UpdateMedia {
+  id        Int      @id @default(autoincrement())
+  updateId  Int
+  fileUrl   String
+  fileType  String
+  createdAt DateTime @default(now())
+
+  update Update @relation(fields: [updateId], references: [id])
+
+  @@map("update_media")
+}
+
+model DisasterHistory {
+  id                 Int      @id @default(autoincrement())
+  districtId         Int
+  createdBy          Int
+  hazardType         String
+  eventDate          DateTime @db.Date
+  body               String   @db.Text
+  casualties         Int
+  affectedHouseholds Int
+  damageEstimate     Decimal? @db.Decimal(15, 2)
+  reliefMeasures     String   @db.Text
+  createdAt          DateTime @default(now())
+
+  district District @relation(fields: [districtId], references: [id])
+  creator  User     @relation(fields: [createdBy], references: [id])
+
+  files DisasterFile[]
+
+  @@map("disaster_history")
+}
+
+model DisasterFile {
+  id        Int      @id @default(autoincrement())
+  historyId Int
+  fileUrl   String
+  fileType  String
+  createdAt DateTime @default(now())
+
+  history DisasterHistory @relation(fields: [historyId], references: [id])
+
+  @@map("disaster_files")
+}
+
+model StaffContact {
+  id          Int      @id @default(autoincrement())
+  districtId  Int
+  name        String
+  designation String
+  email       String
+  phone       String
+  photo       String?
+  department  String
+  sortOrder   Int
+  level       String
+  createdAt   DateTime @default(now())
+
+  district District @relation(fields: [districtId], references: [id])
+
+  @@map("staff_contacts")
+}
+
+model PhotoAlbum {
+  id          Int      @id @default(autoincrement())
+  districtId  Int
+  title       String
+  category    String
+  coverImage  String?
+  description String?  @db.Text
+  createdAt   DateTime @default(now())
+
+  district District @relation(fields: [districtId], references: [id])
+
+  photos Photo[]
+
+  @@map("photo_albums")
+}
+
+model Photo {
+  id        Int      @id @default(autoincrement())
+  albumId   Int
+  imageUrl  String
+  caption   String?
+  createdAt DateTime @default(now())
+
+  album PhotoAlbum @relation(fields: [albumId], references: [id])
+
+  @@map("photos")
+}
+
+model ImportantLink {
+  id        Int      @id @default(autoincrement())
+  label     String
+  url       String
+  logo      String?
+  category  String
+  sortOrder Int
+  createdAt DateTime @default(now())
+
+  @@map("important_links")
+}
+
+model Video {
+  id          Int      @id @default(autoincrement())
+  title       String
+  youtubeUrl  String
+  thumbnail   String?
+  category    String
+  date        DateTime @db.Date
+  description String?  @db.Text
+  createdAt   DateTime @default(now())
+
+  @@map("videos")
+}
+
+model FAQ {
+  id        Int      @id @default(autoincrement())
+  question  String   @db.Text
+  answer    String   @db.Text
+  category  String
+  sortOrder Int
+  createdAt DateTime @default(now())
+
+  @@map("faqs")
+}
+
+model Intern {
+  id         Int      @id @default(autoincrement())
+  name       String
+  photo      String?
+  batch      String
+  institute  String
+  course     String
+  startDate  DateTime @db.Date
+  endDate    DateTime @db.Date
+  workArea   String
+  bio        String?  @db.Text
+  linkedin   String?
+  createdAt  DateTime @default(now())
+
+  @@map("interns")
+}
+
+model ContactMessage {
+  id         Int      @id @default(autoincrement())
+  name       String
+  email      String
+  subject    String
+  message    String   @db.Text
+  isVerified Boolean  @default(false)
+  createdAt  DateTime @default(now())
+
+  @@map("contact_messages")
+}
+
+model Project {
+  id            Int      @id @default(autoincrement())
+  name          String
+  description   String   @db.Text
+  pdfUrl        String?
+  status        String
+  partnerAgency String?
+  createdAt     DateTime @default(now())
+
+  @@map("projects")
+}
+
+model Publication {
+  id          Int      @id @default(autoincrement())
+  title       String
+  description String?  @db.Text
+  year        Int
+  category    String
+  coverImage  String?
+  pdfUrl      String
+  createdAt   DateTime @default(now())
+
+  @@map("publications")
+}
+
+model Document {
+  id               Int      @id @default(autoincrement())
+  title            String
+  category         String
+  year             Int
+  issuingAuthority String
+  description      String?  @db.Text
+  pdfUrl           String
+  isPinned         Boolean  @default(false)
+  isRti            Boolean  @default(false)
+  createdAt        DateTime @default(now())
+
+  @@map("documents")
+}
+
+model SafetyTip {
+  id          Int      @id @default(autoincrement())
+  hazardType  String
+  description String   @db.Text
+  dos         String   @db.Text
+  donts       String   @db.Text
+  infographic String?
+  videoUrl    String?
+  createdAt   DateTime @default(now())
+
+  @@map("safety_tips")
+}
+
+model SiteSetting {
+  id            Int      @id @default(autoincrement())
+  officeAddress String?  @db.Text
+  officePhone   String?
+  officeEmail   String?
+  mapLat        Decimal? @db.Decimal(10, 6)
+  mapLng        Decimal? @db.Decimal(10, 6)
+  facebookUrl   String?
+  instagramUrl  String?
+  footerText    String?  @db.Text
+  updatedAt     DateTime @updatedAt
+
+  @@map("site_settings")
+}
